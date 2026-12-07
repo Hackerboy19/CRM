@@ -26,6 +26,9 @@ export type ActionType =
   | "notify_team"
   // #3881 — a automação escolhe a FILA da conversa (módulo `setores`).
   | "define_sector"
+  // A pesquisa de satisfação aberta por uma regra (o check-out do hotel, o
+  // fim da consulta): a resposta volta como o gatilho `satisfaction.rated`.
+  | "request_satisfaction"
   // #5619 — arquiva a conversa do contato (o funil não é tocado).
   | "archive_conversation";
 
@@ -83,6 +86,9 @@ export const TRIGGER_LABELS: Record<TriggerEvent, string> = {
   // o fato que a regra escuta. "Recebida" separa da ligação FEITA que ninguém
   // atendeu — essa não é perdida, e não dispara este gatilho.
   "voice_call.missed": "Quando uma ligação recebida não for atendida",
+  // A nota da pesquisa de satisfação — a do encerramento ou a pedida por
+  // automação (`request_satisfaction`). O valor fica em `event.nota`.
+  "satisfaction.rated": "Quando o cliente responder a nota de 1 a 5",
 };
 
 export const ACTION_LABELS: Record<ActionType, string> = {
@@ -113,6 +119,8 @@ export const ACTION_LABELS: Record<ActionType, string> = {
   // #3881 — a frase diz o que muda na operação (a conversa passa a ser
   // distribuída para quem atende aquele setor) e não fala em "sector_id".
   define_sector: "Definir o setor da conversa",
+  // A frase diz o que o CLIENTE recebe — uma pergunta de nota —, não "pesquisa".
+  request_satisfaction: "Pedir nota de 1 a 5 ao cliente",
   // #5619 — a frase diz o GESTO e o alcance: arquiva a conversa, não o card.
   archive_conversation: "Arquivar a conversa do cliente (o negócio não muda de etapa)",
 };
