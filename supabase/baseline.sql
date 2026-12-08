@@ -98126,6 +98126,16 @@ alter policy push_subscriptions_own on public.push_subscriptions
 alter policy user_orgs_select on public.user_organizations
   using (((user_id = (select auth.uid())) OR public.fn_role_at_least(organization_id, 'manager'::text) OR (select public.fn_is_platform_admin())));
 
+-- ---- aviso de negócio parado nomeia o negócio (migration 9600, #5238) ----
+-- O aviso agrupado guarda a lista `[{id, nome, etapa}]` dos negócios que o
+-- geraram: um item continua sendo UM aviso, mas a Central passa a nomear e
+-- linkar cada negócio. Não cria função, então pode ficar depois da VARREDURA anon.
+alter table public.agent_inbox_items
+  add column if not exists negocios jsonb not null default '[]'::jsonb;
+
+comment on column public.agent_inbox_items.negocios is
+  'Negócios citados por um aviso da Central (#5238), no formato [{id, nome, etapa}]. Um aviso agrupado cita todos (nome e etapa de cada um); vazio quando o alvo único já está em ref_kind/ref_id. É a lista que a Central usa para linkar cada negócio direto, em vez de mandar a pessoa procurá-lo no Radar.';
+
 -- ---- a vez da varredura de saúde mora em coluna própria (migration 9666) ----
 -- Espelho de supabase/migrations/20261206160000_9666_fila_da_varredura_de_saude.sql.
 -- A varredura lia 50 sessões sem ordenação nem carimbo; `health_probe_at` é a
